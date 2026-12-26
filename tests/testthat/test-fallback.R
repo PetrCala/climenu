@@ -213,3 +213,49 @@ test_that("checkbox_fallback warns on non-numeric tokens and ignores them", {
   )
   expect_equal(result, "a")
 })
+
+test_that("select and checkbox respect rlang::local_interactive()", {
+  choices <- c("a", "b", "c")
+
+  testthat::local_mocked_bindings(
+    keypress_supported = function() FALSE,
+    read_line = function(prompt = "") "2"
+  )
+
+  rlang::with_interactive(
+    {
+      suppressMessages(capture.output(
+        res_select <- climenu::select(choices)
+      ))
+      expect_equal(res_select, "b")
+    },
+    value = TRUE
+  )
+
+  testthat::local_mocked_bindings(
+    keypress_supported = function() FALSE,
+    read_line = function(prompt = "") "1,3"
+  )
+
+  rlang::with_interactive(
+    {
+      suppressMessages(capture.output(
+        res_checkbox <- climenu::checkbox(choices)
+      ))
+      expect_equal(res_checkbox, c("a", "c"))
+    },
+    value = TRUE
+  )
+
+  rlang::local_interactive(FALSE)
+  expect_warning(
+    res_non_int <- climenu::select(choices),
+    "Not running in interactive mode"
+  )
+  expect_equal(res_non_int, "a")
+  expect_warning(
+    res_cb_non_int <- climenu::checkbox(choices),
+    "Not running in interactive mode"
+  )
+  expect_equal(res_cb_non_int, character(0))
+})

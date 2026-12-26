@@ -65,7 +65,7 @@ select <- function(choices,
   n_choices <- length(choices)
 
   # Check if running in interactive mode
-  if (!interactive()) {
+  if (!is_interactive()) {
     cli::cli_warn("Not running in interactive mode. Returning the default choice.")
     return(if (return_index) cursor_pos else values[cursor_pos])
   }

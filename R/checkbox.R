@@ -89,7 +89,7 @@ checkbox <- function(choices,
   cursor_pos <- 1L
 
   # Check if running in interactive mode
-  if (!interactive()) {
+  if (!is_interactive()) {
     cli::cli_warn("Not running in interactive mode. Returning pre-selected or empty.")
     result <- if (length(selected_indices) > 0) selected_indices else integer(0)
     if (return_index) {

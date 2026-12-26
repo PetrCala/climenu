@@ -7,6 +7,20 @@ read_line <- function(prompt = "") {
   readline(prompt = prompt)
 }
 
+#' Check whether the current session is interactive
+#'
+#' Delegates to `rlang::is_interactive()` when `rlang` is installed so callers
+#' and downstream package tests can use `rlang::local_interactive()`, falling
+#' back to `interactive()` otherwise.
+#' @keywords internal
+#' @noRd
+is_interactive <- function() {
+  if (requireNamespace("rlang", quietly = TRUE)) {
+    return(rlang::is_interactive())
+  }
+  interactive()
+}
+
 #' Check whether the current terminal supports single-key input
 #' @keywords internal
 #' @noRd
